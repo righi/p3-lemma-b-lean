@@ -19,6 +19,9 @@ A Lean 4 formalization of **Lemma B** (the robust hypergraph blow-up lemma) and 
 
 **Not formalized:** Lemma A_r, the hypergraph regularity and counting lemmas, and the main theorem on the Amir–Shapira–Tyomkyn conjecture. This repository does **not** claim a formal verification of the paper's main theorem.
 
+## Related formalizations
+As of 8 December 2026 we know of no other formalization of Mubayi's quantitative blow-up theorem (arXiv:2611.33108), of a robust version such as Lemma B, or of the Amir–Shapira–Tyomkyn conjecture. Erdős's 1964 theorem on complete r-partite subhypergraphs (the hypergraph Kővári–Sós–Turán bound) and the qualitative K_h(M) theorem are formalized in Lean in [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers): see `PaperLib/Combinatorics/ExtremalGraphTheory/PartiteBoxTuran.lean`. Those files do not give blow-ups of size (log N)^{1/(k−1)}, and they have no defect version. This repository does not depend on them.
+
 ## Trusted base
 - The Lean kernel and Mathlib.
 - The three standard axioms `propext`, `Classical.choice` and `Quot.sound`.
