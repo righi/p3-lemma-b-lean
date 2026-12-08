@@ -3,11 +3,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 echo "== forbidden-construct scan"
-if grep -rnE '\bsorry\b|\badmit\b|^\s*axiom\b|native_decide|implemented_by|@\[extern|\bunsafe\b' P3LemmaB P3LemmaB.lean; then
+if grep -rnE '\bsorry\b|\badmit\b|^\s*(private |protected )?axiom\b|\bopaque\b|native_decide|implemented_by|@\[extern|\bunsafe\b' P3LemmaB P3LemmaB.lean; then
   echo "FAIL: forbidden construct found"; exit 1; fi
+if grep -rnE '^\s*set_option' P3LemmaB P3LemmaB.lean | grep -vE 'set_option linter\.'; then
+  echo "FAIL: non-linter set_option found"; exit 1; fi
 echo "none"
 echo "== lake build"
-lake build 2>&1 | grep -E "error|warning: .*sorry|Build completed" || true
+mkdir -p .lake
+lake build 2>&1 | tee .lake/audit-build.log | grep -E "error|Build completed"
+if grep -q "declaration uses 'sorry'" .lake/audit-build.log; then echo "FAIL: sorry in build"; exit 1; fi
 echo "== axioms"
 out=$(lake env lean audit/Axioms.lean 2>&1)
 echo "$out"

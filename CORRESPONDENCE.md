@@ -36,7 +36,7 @@ The internal setting (`Defs.lean`) has every class equal to `Fin N`. The clique 
 | Lemma 3.2, iteration | `Mubayi.iter`, `weighted_mubayi` | Integer powers ρ(J)^{s^h} ≤ ρ([s]^h)^{\|J\|}, by induction over the set of classes already treated; converted to the rpow form once at the end. J = ∅ uses x^0 = 1 |
 | Φ_λ > 0 | `TiltAux.phi_pos` | Obtained from the lower bound at the constant list, not from the explicit N^{-hs}λ^{s^h} |
 | Lemma 3.3 (H(S) ≤ C(h,k)s^k) | `TiltAux.card_image_Sset_le`: \|range S\| ≤ 2^{C(h,k)s^k} | No Shannon entropy; the support-size bound is used directly |
-| Lemma 3.4 (tilted bound) | `TiltAux.sum_log_rho_ge`, `tilted_bound` | The conditional Jensen step for z ↦ λ^z and the bound H ≤ log\|supp\| are merged into one Jensen inequality for the concave log, giving the paper's inequality E log ρ(S) ≥ −log\|supp S\| − log(1/λ)·E\|D\| |
+| Lemma 3.4 (tilted bound) | `TiltAux.sum_log_rho_ge`, `tilted_bound` | The conditional Jensen step for z ↦ λ^z and the bound H ≤ log\|supp\| are merged into one Jensen inequality for the concave log. This gives E log ρ(S) ≥ −log\|supp S\| − log(1/λ)·E\|D\|, which is weaker than the paper's −H(S) form but enough for the outer inequality of Lemma 3.4, log(1/Φ_λ) ≤ Θ + μ log(1/λ). That outer inequality is what `tilted_bound` states, and it is the only part used later |
 | Lemma 3.5 (split) | `TiltAux.split_bound` | Counting form M·Φ_λ ≤ \|good\| + λ^b·#{\|D\| > b} |
 | Corollary 3.6 | `split_cor` | none: κ = 0 with λ = 1, κ > 0 with λ = 2^{−(Θ+1)/μ} |
 | Lemma 3.7 (distinct entries) | `distinct_entries` (with `DistinctAux.piece`, `short_sub`, `key`) | Same union bound; the final strict inequality uses a simpler chain (C(N,r) ≤ N^r/r!, r^r ≤ e^r r!, r^{r+2} < N(r+1)^{r+1}) |

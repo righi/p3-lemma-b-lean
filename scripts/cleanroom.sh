@@ -8,7 +8,6 @@ mkdir -p "$work"; cd "$work"
 git clone -q "$src" p3; cd p3
 git log -1 --format='commit %H'
 cat lean-toolchain
-grep -A1 '"url": "https://github.com/leanprover-community/mathlib4"' lake-manifest.json | head -2
-grep '"rev"' lake-manifest.json | head -1
+python3 -c 'import json;print("mathlib rev", [p["rev"] for p in json.load(open("lake-manifest.json"))["packages"] if p["name"]=="mathlib"][0])'
 lake exe cache get
 scripts/audit.sh

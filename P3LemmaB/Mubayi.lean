@@ -177,7 +177,7 @@ lemma E2 (w : (Fin h → Fin N) → ℝ) (J : Finset (Pos h s)) (i : Fin h) (X :
     simp only [mem_filter] at hb
     rw [Function.update_self, update_tup_update]
 
-/-- The copying inequality (paper eq. (3.1)), in power form. -/
+/-- The copying inequality (paper eq. (3.2)), in power form. -/
 lemma copy (hs : 1 ≤ s) (hN : 1 ≤ N) (w : (Fin h → Fin N) → ℝ) (hw : ∀ y, 0 ≤ w y)
     (J : Finset (Pos h s)) (i : Fin h) :
     rho w J ^ s ≤ ∏ u, rho w (Sh i u J) := by
