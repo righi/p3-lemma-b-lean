@@ -11,6 +11,8 @@ import Mathlib
 
 open Finset
 
+universe u
+
 namespace P3LemmaB
 
 variable {α : Type*} [DecidableEq α]
@@ -49,7 +51,7 @@ def Conclusion {h : ℕ} (V : Fin h → Finset α) (k : ℕ) (P : Finset (Finset
 not needed); `σ > 0`; `Good ⊆ C(P)` arbitrary; `t` an integer with `2 ≤ t ≤ N` and
   `2·C(h,k)·(2t)^k/σ + 2 + log h ≤ t·log(N/(e t))`  (2.1), logs base 2. -/
 def LemmaBStatement : Prop :=
-  ∀ {α : Type} [DecidableEq α] (h k N t : ℕ) (V : Fin h → Finset α) (P : Finset (Finset α))
+  ∀ {α : Type u} [DecidableEq α] (h k N t : ℕ) (V : Fin h → Finset α) (P : Finset (Finset α))
     (Good : Finset (Fin h → α)),
     2 ≤ k → k ≤ h →
     (∀ i, (V i).card = N) → Pairwise (fun i j => Disjoint (V i) (V j)) →
@@ -68,7 +70,7 @@ noncomputable def corT (h k : ℕ) (σ₀ : ℝ) (N : ℕ) : ℕ :=
 of Lemma B holds whenever `N ≥ N₀`, `σ ≥ σ₀` and `t = corT h k σ₀ N`. -/
 def Corollary21Statement : Prop :=
   ∀ (h k : ℕ) (σ₀ : ℝ), 2 ≤ k → k ≤ h → 0 < σ₀ → σ₀ ≤ 1 →
-    ∃ N₀ : ℕ, ∀ {α : Type} [DecidableEq α] (N : ℕ) (V : Fin h → Finset α) (P : Finset (Finset α))
+    ∃ N₀ : ℕ, ∀ {α : Type u} [DecidableEq α] (N : ℕ) (V : Fin h → Finset α) (P : Finset (Finset α))
       (Good : Finset (Fin h → α)),
       N₀ ≤ N →
       (∀ i, (V i).card = N) → Pairwise (fun i j => Disjoint (V i) (V j)) →

@@ -13,5 +13,5 @@ out=$(lake env lean audit/Axioms.lean 2>&1)
 echo "$out"
 bad=$(echo "$out" | grep "depends on axioms" | grep -v "depends on axioms: \[propext, Classical.choice, Quot.sound\]" || true)
 n=$(echo "$out" | grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]" || true)
-if [ -n "$bad" ] || [ "$n" -ne 8 ]; then echo "FAIL: axiom audit"; exit 1; fi
-echo "PASS: 8/8 theorems use only the standard axioms"
+if [ -n "$bad" ] || [ "$n" -ne 9 ]; then echo "FAIL: axiom audit"; exit 1; fi
+echo "PASS: 9/9 theorems use only the standard axioms"

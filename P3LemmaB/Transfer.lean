@@ -5,11 +5,13 @@ import P3LemmaB.Core
 
 open Finset
 
+universe u
+
 namespace P3LemmaB.Transfer
 
 set_option linter.unusedSectionVars false
 
-variable {α : Type} [DecidableEq α] {h N : ℕ}
+variable {α : Type u} [DecidableEq α] {h N : ℕ}
 
 /-- Coordinate embeddings `Fin N ↪ α` onto `V i`. -/
 noncomputable def emb (V : Fin h → Finset α) (hV : ∀ i, (V i).card = N) (i : Fin h) : Fin N ↪ α :=
@@ -97,7 +99,7 @@ lemma piFinset_map_emb (V : Fin h → Finset α) (hV : ∀ i, (V i).card = N)
   · rintro ⟨y, hy, rfl⟩ i
     exact ⟨y i, hy i, rfl⟩
 
-theorem lemmaB_of_core : LemmaBStatement := by
+theorem lemmaB_of_core : LemmaBStatement.{u} := by
   intro α _ h k N t V P Good hk hkh hV hdisj hsig hGood ht htN hcond
   set Φ := Phi V hV
   set Q := Qloc V hV P
@@ -173,7 +175,7 @@ lemma exists_N0 (c A : ℝ) (hc : 0 < c) : ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤
       (eventually_sqrt_bound c hc))
   exact eventually_atTop.mp (tendsto_natCast_atTop_atTop.eventually H)
 
-theorem corollary21_of_lemmaB (hB : LemmaBStatement) : Corollary21Statement := by
+theorem corollary21_of_lemmaB (hB : LemmaBStatement.{u}) : Corollary21Statement.{u} := by
   intro h k σ₀ hk hkh hσ0 hσ1
   obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k - 1, by omega⟩
   have hm : 1 ≤ m := by omega
