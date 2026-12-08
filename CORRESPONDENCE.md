@@ -1,6 +1,6 @@
 # Theorem-to-manuscript correspondence
 
-Manuscript: M. A. Righi, *Almost-homogeneous hypergraphs*, v1.0 (7 December 2026), doi:10.5281/zenodo.24956644. Section numbers refer to that version.
+Manuscript: M. A. Righi, *A robust hypergraph blow-up lemma and almost homogeneous sets in non-universal hypergraphs*, v1.0 (7 December 2026), doi:10.5281/zenodo.24956644. Section numbers refer to that version.
 Pins: Lean v4.37.0-rc1; Mathlib 31ce06eaadf4a200c0e1407c5f10953cf606b8f8.
 Trusted base: Lean kernel, Mathlib, `propext`, `Classical.choice`, `Quot.sound` (see `scripts/audit.sh`).
 
@@ -21,7 +21,7 @@ Trusted base: Lean kernel, Mathlib, `propext`, `Classical.choice`, `Quot.sound` 
 | t of Corollary 2.1 | `corT h k σ₀ N` = ⌊(σ₀·log₂N/(2^(k+4)·C(h,k)))^(1/(k−1))⌋ | real subtraction k−1; nat floor of a nonnegative real |
 | **Corollary 2.1** (∀ h ≥ k ≥ 2, σ₀ ∈ (0,1] ∃ N₀ …) | `theorem P3LemmaB.corollary21 : Corollary21Statement` | N₀ depends only on (h, k, σ₀); the proof does not use σ₀ ≤ 1 |
 
-The statements were reviewed independently at gate G1: FAITHFUL WITH NOTES, no blocking issues (mathgenius#24).
+The statements were reviewed independently twice before release (a statement-faithfulness review, then a final review of the whole development). Neither found a blocking issue.
 
 ## 2. Proof (paper §3) → internal files
 

@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this formalization, please cite the paper below."
+title: "p3-lemma-b-lean: Lean 4 formalization of Lemma B and Corollary 2.1"
+type: software
+version: "1.0"
+date-released: "2026-12-08"
+license: Apache-2.0
+repository-code: "https://github.com/righi/p3-lemma-b-lean"
+authors:
+  - family-names: Righi
+    given-names: Michael Amor
+    orcid: "https://orcid.org/0009-0006-3170-9540"
+preferred-citation:
+  type: article
+  title: "A robust hypergraph blow-up lemma and almost homogeneous sets in non-universal hypergraphs"
+  authors:
+    - family-names: Righi
+      given-names: Michael Amor
+      orcid: "https://orcid.org/0009-0006-3170-9540"
+  year: 2026
+  doi: "10.5281/zenodo.24956644"
+  url: "https://doi.org/10.5281/zenodo.24956644"

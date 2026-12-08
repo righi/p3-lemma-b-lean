@@ -2,7 +2,7 @@
 Core definitions for the proof of Lemma B (paper §3). Internal setting: every class is `Fin N`.
 The clique set is given by "local conditions" `Q K` on the restriction of a tuple to a `k`-set `K`
 of classes (paper Remark 3.8(a)); `Transfer.lean` maps the paper's `C(P)` to this form.
-DO NOT CHANGE the definitions in this file without coordinating: all proof files depend on them.
+All proof files depend on these definitions.
 -/
 import Mathlib
 

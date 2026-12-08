@@ -1,9 +1,9 @@
 /-
-P3-LEAN: statements of Lemma B and Corollary 2.1 of
-M. A. Righi, "Almost-homogeneous hypergraphs ..." v1.0 (10.5281/zenodo.24956644), Section 2.
+Statements of Lemma B and Corollary 2.1 of
+M. A. Righi, "A robust hypergraph blow-up lemma and almost homogeneous sets in non-universal hypergraphs", v1.0 (doi:10.5281/zenodo.24956644), Section 2.
 
-This file contains ONLY definitions and the two statements as `Prop`s, for the faithful-statement
-review (gate G1). The proofs live elsewhere and close `lemmaB` / `corollary21` in `Main.lean`.
+This file contains ONLY definitions and the two statements as `Prop`s, so that they can be
+checked against the paper on their own. The proofs live elsewhere and close `lemmaB` / `corollary21` in `Main.lean`.
 
 Conventions (paper, "Notation"): `log` is base 2 (`Real.logb 2`), `e = Real.exp 1`.
 -/
