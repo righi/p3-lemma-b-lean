@@ -219,6 +219,72 @@ lemma sum_log_rho_ge {h s N : ℕ} (hN : 1 ≤ N) (C Good : Finset (Fin h → Fi
   rw [one_div, inv_mul_le_iff₀ hMpos] at h2
   linarith
 
+/-- `Φ_λ > 0`: the all-constant list at a point of `C` is full. -/
+lemma phi_pos {h s N : ℕ} (hN : 1 ≤ N) (C Good : Finset (Fin h → Fin N)) (hC : 0 < C.card)
+    {lam : ℝ} (hl0 : 0 < lam) : 0 < Phi s C Good lam := by
+  obtain ⟨hrho, -⟩ := sum_log_rho_ge (h := h) (s := s) hN C Good hl0
+  obtain ⟨y, hy⟩ := Finset.card_pos.1 hC
+  let X0 : Lists h s N := fun i _ => y i
+  have hS0 : Sset C X0 = univ := by
+    ext a
+    simp only [Sset, mem_filter, mem_univ, true_and, iff_true]
+    exact hy
+  have := hrho X0
+  rw [hS0] at this
+  exact this
+
+/-- From `log₂(1/x) ≤ T` to `2^{-T} ≤ x`. -/
+lemma rpow_neg_le_of_logb {x T : ℝ} (hx : 0 < x) (hT : Real.logb 2 (1 / x) ≤ T) :
+    (2 : ℝ) ^ (-T) ≤ x := by
+  rw [one_div, Real.logb_inv] at hT
+  calc (2 : ℝ) ^ (-T) ≤ 2 ^ (Real.logb 2 x) :=
+        Real.rpow_le_rpow_of_exponent_le one_le_two (by linarith)
+    _ = x := Real.rpow_logb two_pos (by norm_num) hx
+
+/-- **Lemma 3.5 (split)**, in counting form, with `b = 2κ s^h`. -/
+lemma split_bound {h s N : ℕ} (hN : 1 ≤ N) (C Good : Finset (Fin h → Fin N)) {lam : ℝ}
+    (hl0 : 0 < lam) (hl1 : lam ≤ 1) :
+    (Fintype.card (Lists h s N) : ℝ) * Phi s C Good lam
+      ≤ ((goodEvent (s := s) C Good).card : ℝ)
+        + lam ^ (2 * kappaC C Good * (s : ℝ) ^ h)
+          * ((univ.filter fun X : Lists h s N =>
+              2 * kappaC C Good * (s : ℝ) ^ h < ((Dset C Good X).card : ℝ)).card : ℝ) := by
+  classical
+  set b := 2 * kappaC C Good * (s : ℝ) ^ h with hb
+  have hM : (Fintype.card (Lists h s N) : ℝ) ≠ 0 := by
+    exact_mod_cast (card_lists_pos (h := h) (s := s) hN).ne'
+  rw [Phi, rho, avg, mul_div_cancel₀ _ hM]
+  calc (∑ X : Lists h s N, ∏ a ∈ (univ : Finset (Pos h s)), wlam C Good lam (tup X a))
+      ≤ ∑ X : Lists h s N, ((if Sset C X = univ ∧ ((Dset C Good X).card : ℝ) ≤ b then (1 : ℝ)
+          else 0) + (if b < ((Dset C Good X).card : ℝ) then lam ^ b else 0)) := by
+        refine Finset.sum_le_sum fun X _ => ?_
+        by_cases hfull : Sset C X = univ
+        · have hp : ∏ a ∈ (univ : Finset (Pos h s)), wlam C Good lam (tup X a)
+              = lam ^ (Dset C Good X).card := by
+            rw [← prod_wlam_Sset C Good lam X, hfull]
+          rw [hp]
+          by_cases hd : ((Dset C Good X).card : ℝ) ≤ b
+          · rw [if_pos ⟨hfull, hd⟩, if_neg (not_lt.2 hd), add_zero]
+            exact pow_le_one₀ hl0.le hl1
+          · rw [if_neg (fun h => hd h.2), if_pos (lt_of_not_ge hd), zero_add, ← Real.rpow_natCast]
+            exact Real.rpow_le_rpow_of_exponent_ge hl0 hl1 (le_of_not_ge hd)
+        · obtain ⟨a, ha⟩ : ∃ a, a ∉ Sset C X := by
+            by_contra hc
+            push Not at hc
+            exact hfull (eq_univ_of_forall hc)
+          have h0 : ∏ a ∈ (univ : Finset (Pos h s)), wlam C Good lam (tup X a) = 0 := by
+            refine Finset.prod_eq_zero (mem_univ a) ?_
+            simp only [Sset, mem_filter, mem_univ, true_and] at ha
+            simp [wlam, ha]
+          rw [h0, if_neg (fun h => hfull h.1), zero_add]
+          split_ifs
+          · exact (Real.rpow_pos_of_pos hl0 _).le
+          · exact le_refl _
+    _ = _ := by
+        rw [Finset.sum_add_distrib, Finset.sum_boole, ← Finset.sum_filter, Finset.sum_const,
+          nsmul_eq_mul, mul_comm]
+        rfl
+
 end TiltAux
 
 open TiltAux in
@@ -228,14 +294,153 @@ theorem tilted_bound {h k s N : ℕ} (hs : 1 ≤ s) (hN : 1 ≤ N)
     (hGood : Good ⊆ cset k Q) (hC : 0 < (cset k Q).card) (lam : ℝ) (hl0 : 0 < lam) (hl1 : lam ≤ 1) :
     Real.logb 2 (1 / Phi s (cset k Q) Good lam)
       ≤ Theta k s (cset k Q) + kappaC (cset k Q) Good * (s : ℝ) ^ h * Real.logb 2 (1 / lam) := by
-  sorry
+  classical
+  set C := cset k Q with hCdef
+  set M : ℝ := (Fintype.card (Lists h s N) : ℝ) with hMdef
+  have : Nonempty (Fin N) := ⟨⟨0, by omega⟩⟩
+  have hMpos : 0 < M := by rw [hMdef]; exact_mod_cast card_lists_pos (h := h) (s := s) hN
+  have hNh : (0 : ℝ) < (N : ℝ) ^ h := by
+    have : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+    positivity
+  have hCpos : (0 : ℝ) < C.card := by exact_mod_cast hC
+  have hσ : 0 < sigmaC C := div_pos hCpos hNh
+  have hshpos : (0 : ℝ) < (s : ℝ) ^ h := by
+    have : (0 : ℝ) < s := by exact_mod_cast (show 0 < s by omega)
+    positivity
+  have hlog2 : 0 < Real.log 2 := Real.log_pos one_lt_two
+  obtain ⟨hrho, hlow⟩ := sum_log_rho_ge (h := h) (s := s) hN C Good hl0
+  have hΦ : 0 < Phi s C Good lam := phi_pos hN C Good hC hl0
+  set Φ := Phi s C Good lam with hΦdef
+  -- upper bound via the weighted Mubayi inequality
+  have hup : ∀ X : Lists h s N, Real.log (rho (wlam C Good lam) (Sset C X))
+      ≤ ((Sset C X).card : ℝ) / (s : ℝ) ^ h * Real.log Φ := by
+    intro X
+    have hm := weighted_mubayi hs hN (wlam C Good lam) (wlam_nonneg C Good hl0.le) (Sset C X)
+    rw [← Real.log_rpow hΦ]
+    exact Real.log_le_log (hrho X) hm
+  have hSsum : (∑ X : Lists h s N, ((Sset C X).card : ℝ))
+      = (s : ℝ) ^ h * ((C.card : ℝ) / (N : ℝ) ^ h) * M := sum_card_filter_tup hN C
+  have hDsum : (∑ X : Lists h s N, ((Dset C Good X).card : ℝ))
+      = (s : ℝ) ^ h * (((C \ Good).card : ℝ) / (N : ℝ) ^ h) * M := sum_card_filter_tup hN (C \ Good)
+  have hA_le : (∑ X : Lists h s N, Real.log (rho (wlam C Good lam) (Sset C X)))
+      ≤ Real.log Φ * sigmaC C * M := by
+    calc _ ≤ ∑ X : Lists h s N, ((Sset C X).card : ℝ) / (s : ℝ) ^ h * Real.log Φ :=
+          Finset.sum_le_sum fun X _ => hup X
+      _ = (∑ X : Lists h s N, ((Sset C X).card : ℝ)) / (s : ℝ) ^ h * Real.log Φ := by
+          rw [Finset.sum_div, Finset.sum_mul]
+      _ = _ := by
+          rw [hSsum, sigmaC]; field_simp
+  -- the range of `S`
+  have hRpos : (0 : ℝ) < ((univ.image fun X : Lists h s N => Sset C X).card : ℝ) := by
+    exact_mod_cast Finset.card_pos.2 ⟨_, mem_image_of_mem _ (mem_univ (Classical.arbitrary _))⟩
+  have hlogR : Real.log ((univ.image fun X : Lists h s N => Sset C X).card : ℝ)
+      ≤ (h.choose k : ℝ) * (s : ℝ) ^ k * Real.log 2 := by
+    calc _ ≤ Real.log ((2 : ℝ) ^ (h.choose k * s ^ k)) :=
+          Real.log_le_log hRpos (by exact_mod_cast card_image_Sset_le (h := h) (k := k) (s := s) Q)
+      _ = _ := by rw [Real.log_pow]; push_cast; ring
+  have hκσ : kappaC C Good * sigmaC C = ((C \ Good).card : ℝ) / (N : ℝ) ^ h := by
+    rw [kappaC, sigmaC]; field_simp
+  rw [hDsum, ← hκσ, ← hMdef] at hlow
+  have hMR := mul_le_mul_of_nonneg_left hlogR hMpos.le
+  -- combine: σ M (-log Φ) ≤ M C(h,k) s^k log 2 - log λ s^h κ σ M
+  have hcomb : sigmaC C * M * (-Real.log Φ)
+      ≤ sigmaC C * M * ((h.choose k : ℝ) * (s : ℝ) ^ k * Real.log 2 / sigmaC C
+          - kappaC C Good * (s : ℝ) ^ h * Real.log lam) := by
+    have e : sigmaC C * M * ((h.choose k : ℝ) * (s : ℝ) ^ k * Real.log 2 / sigmaC C
+          - kappaC C Good * (s : ℝ) ^ h * Real.log lam)
+        = M * ((h.choose k : ℝ) * (s : ℝ) ^ k * Real.log 2)
+          - Real.log lam * ((s : ℝ) ^ h * (kappaC C Good * sigmaC C) * M) := by
+      field_simp
+    rw [e]
+    nlinarith
+  have key := le_of_mul_le_mul_left hcomb (mul_pos hσ hMpos)
+  rw [Real.logb, Real.logb, one_div, Real.log_inv, one_div, Real.log_inv, Theta]
+  have e2 : (h.choose k : ℝ) * (s : ℝ) ^ k / sigmaC C
+        + kappaC C Good * (s : ℝ) ^ h * (-Real.log lam / Real.log 2)
+      = ((h.choose k : ℝ) * (s : ℝ) ^ k * Real.log 2 / sigmaC C
+          - kappaC C Good * (s : ℝ) ^ h * Real.log lam) / Real.log 2 := by
+    field_simp; ring
+  rw [e2]
+  exact div_le_div_of_nonneg_right key hlog2.le
 
+open TiltAux in
 /-- **Corollary 3.6.** `Pr[X full and |D(X)| ≤ 2κ s^h] ≥ 2^{-2Θ-2}`. -/
 theorem split_cor {h k s N : ℕ} (hs : 1 ≤ s) (hN : 1 ≤ N)
     (Q : (K : Finset (Fin h)) → (K → Fin N) → Bool) (Good : Finset (Fin h → Fin N))
     (hGood : Good ⊆ cset k Q) (hC : 0 < (cset k Q).card) :
     (2 : ℝ) ^ (-(2 * Theta k s (cset k Q) + 2)) * (Fintype.card (Lists h s N) : ℝ)
       ≤ ((goodEvent (s := s) (cset k Q) Good).card : ℝ) := by
-  sorry
+  classical
+  set C := cset k Q with hCdef
+  set M : ℝ := (Fintype.card (Lists h s N) : ℝ) with hMdef
+  have hMpos : 0 < M := by rw [hMdef]; exact_mod_cast card_lists_pos (h := h) (s := s) hN
+  have hNh : (0 : ℝ) < (N : ℝ) ^ h := by
+    have : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+    positivity
+  have hCpos : (0 : ℝ) < C.card := by exact_mod_cast hC
+  have hσ : 0 < sigmaC C := div_pos hCpos hNh
+  have hshpos : (0 : ℝ) < (s : ℝ) ^ h := by
+    have : (0 : ℝ) < s := by exact_mod_cast (show 0 < s by omega)
+    positivity
+  set Θ := Theta k s C with hΘdef
+  have hΘ : 0 ≤ Θ := div_nonneg (by positivity) hσ.le
+  have hκ0 : 0 ≤ kappaC C Good := div_nonneg (by positivity) hCpos.le
+  rcases eq_or_lt_of_le hκ0 with hκ | hκ
+  · -- κ = 0: `D ≡ ∅`, use `λ = 1`
+    have hb := split_bound (s := s) hN C Good one_pos le_rfl
+    have hbad : (univ.filter fun X : Lists h s N =>
+        2 * kappaC C Good * (s : ℝ) ^ h < ((Dset C Good X).card : ℝ)) = ∅ := by
+      have hCG : (C \ Good).card = 0 := by
+        have h0 : ((C \ Good).card : ℝ) / C.card = 0 := hκ.symm
+        rcases div_eq_zero_iff.1 h0 with h1 | h1
+        · exact_mod_cast h1
+        · exact absurd h1 hCpos.ne'
+      rw [Finset.card_eq_zero] at hCG
+      refine Finset.filter_false_of_mem fun X _ => ?_
+      have hD : Dset C Good X = ∅ := by
+        ext a; simp [Dset, hCG]
+      rw [hD, ← hκ]; simp
+    rw [hbad, Finset.card_empty, Nat.cast_zero, mul_zero, add_zero] at hb
+    have ht := tilted_bound hs hN Q Good hGood hC 1 one_pos le_rfl
+    rw [div_one, Real.logb_one, mul_zero, add_zero] at ht
+    have hΦ := rpow_neg_le_of_logb (phi_pos hN C Good hC one_pos) ht
+    have h2 : (2 : ℝ) ^ (-(2 * Θ + 2)) ≤ 2 ^ (-Θ) :=
+      Real.rpow_le_rpow_of_exponent_le one_le_two (by linarith)
+    calc (2 : ℝ) ^ (-(2 * Θ + 2)) * M ≤ Phi s C Good 1 * M :=
+          mul_le_mul_of_nonneg_right (h2.trans hΦ) hMpos.le
+      _ ≤ _ := by rw [mul_comm]; exact hb
+  · -- κ > 0: `λ = 2^{-(Θ+1)/μ}`, `b = 2μ`
+    set μ := kappaC C Good * (s : ℝ) ^ h with hμdef
+    have hμ : 0 < μ := mul_pos hκ hshpos
+    set lam : ℝ := (2 : ℝ) ^ (-(Θ + 1) / μ) with hlamdef
+    have hl0 : 0 < lam := Real.rpow_pos_of_pos two_pos _
+    have hl1 : lam ≤ 1 :=
+      Real.rpow_le_one_of_one_le_of_nonpos one_le_two
+        (div_nonpos_of_nonpos_of_nonneg (by linarith) hμ.le)
+    have hlogb : Real.logb 2 (1 / lam) = (Θ + 1) / μ := by
+      rw [one_div, Real.logb_inv, hlamdef, Real.logb_rpow two_pos (by norm_num)]; ring
+    have ht := tilted_bound hs hN Q Good hGood hC lam hl0 hl1
+    rw [hlogb] at ht
+    have ht' : Real.logb 2 (1 / Phi s C Good lam) ≤ 2 * Θ + 1 := by
+      have e : Θ + μ * ((Θ + 1) / μ) = 2 * Θ + 1 := by field_simp; ring
+      rw [← e]; exact ht
+    have hΦ := rpow_neg_le_of_logb (phi_pos hN C Good hC hl0) ht'
+    have hb := split_bound (s := s) hN C Good hl0 hl1
+    have hlamb : lam ^ (2 * kappaC C Good * (s : ℝ) ^ h) = (2 : ℝ) ^ (-(2 * Θ + 2)) := by
+      rw [hlamdef, ← Real.rpow_mul two_pos.le]
+      congr 1
+      rw [show 2 * kappaC C Good * (s : ℝ) ^ h = 2 * μ by rw [hμdef]; ring]
+      field_simp
+    rw [hlamb] at hb
+    have hbad : ((univ.filter fun X : Lists h s N =>
+        2 * kappaC C Good * (s : ℝ) ^ h < ((Dset C Good X).card : ℝ)).card : ℝ) ≤ M := by
+      rw [hMdef]; exact_mod_cast Finset.card_le_univ _
+    have h2 : (2 : ℝ) ^ (-(2 * Θ + 1)) = 2 * 2 ^ (-(2 * Θ + 2)) := by
+      rw [show -(2 * Θ + 1) = 1 + -(2 * Θ + 2) by ring, Real.rpow_add two_pos, Real.rpow_one]
+    have hpos : 0 ≤ (2 : ℝ) ^ (-(2 * Θ + 2)) := (Real.rpow_pos_of_pos two_pos _).le
+    have h3 := mul_le_mul_of_nonneg_left hΦ hMpos.le
+    have h4 := mul_le_mul_of_nonneg_left hbad hpos
+    rw [h2] at h3
+    nlinarith
 
 end P3LemmaB
